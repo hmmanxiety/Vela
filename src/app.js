@@ -720,6 +720,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   window.addEventListener('resize', resizeVinylCanvas);
+  if (audioVinylStage && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeVinylCanvas).observe(audioVinylStage);
+  }
 
   function spawnNoteParticle(intensityType = 'light', energy = 0.5, forcedAngle = null) {
     if (!turntableDeck || !vinylNotesCanvas || !audioVinylStage) return;
@@ -2042,6 +2045,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = !!document.fullscreenElement;
+    document.body.classList.toggle('is-fullscreen', isFs);
+    if (!isFs) {
+      document.body.classList.remove('controls-hidden');
+    }
+    resetControlsTimer();
+    resizeVinylCanvas();
+  });
+
   pipBtn.addEventListener('click', async () => {
     try {
       if (document.pictureInPictureElement) {
@@ -2344,16 +2357,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, { passive: false });
   }
 
-  // Idle controls auto-hide
+  // Idle controls auto-hide (bars slide away fast in fullscreen; side chevrons hide when idle)
   function resetControlsTimer() {
     document.body.classList.remove('controls-hidden');
     clearTimeout(controlsHideTimer);
     if (!mainVideo.paused && !isTrimMode) {
+      const hideDelay = document.fullscreenElement ? 1200 : 3000;
       controlsHideTimer = setTimeout(() => {
-        if (!isDraggingTimeline && !pencilPopupMenu.classList.contains('active')) {
+        const isMenuOpen = (pencilPopupMenu && pencilPopupMenu.classList.contains('active')) ||
+                           (morePopupMenu && morePopupMenu.classList.contains('active')) ||
+                           (sideInfoDrawer && sideInfoDrawer.classList.contains('open'));
+        if (!isDraggingTimeline && !isMenuOpen) {
           document.body.classList.add('controls-hidden');
         }
-      }, 3000);
+      }, hideDelay);
     }
   }
 
@@ -2597,7 +2614,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             infoUpdateStatus.classList.remove('has-update');
           }
           if (isManual) {
-            showToast(`Vela is up to date (${res.currentVersion || 'v1.0.0'}) ✨`);
+            showToast(`Vela is up to date (${res.currentVersion || 'v1.1.0'}) ✨`);
           }
         }
       } else {
@@ -2629,7 +2646,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateModalTitle.textContent = `Vela ${releaseInfo.latestVersion} is available!`;
     }
     if (updateCurrVersion) {
-      updateCurrVersion.textContent = releaseInfo.currentVersion || 'v1.0.0';
+      updateCurrVersion.textContent = releaseInfo.currentVersion || 'v1.1.0';
     }
     if (updateNewVersion) {
       updateNewVersion.textContent = releaseInfo.latestVersion;

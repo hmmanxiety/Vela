@@ -38,10 +38,9 @@ body.vela-root {
 
 /* ==================== TOP BAR (Flat Matte Tonal) ==================== */
 .app-top-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
   height: 48px;
   display: flex;
   align-items: center;
@@ -55,8 +54,17 @@ body.vela-root {
   transition: opacity 0.3s var(--smooth-ease);
 }
 
-.controls-hidden .app-top-bar {
+body.is-fullscreen .app-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-fullscreen.controls-hidden .app-top-bar {
   opacity: 0;
+  transform: translateY(-100%);
   pointer-events: none;
 }
 
@@ -193,11 +201,16 @@ body.vela-root {
 /* ==================== VIDEO VIEWPORT CANVAS ==================== */
 .player-canvas {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   position: relative;
+  z-index: 1;
   background-color: var(--bg-app);
   overflow: hidden;
+}
+
+body.is-fullscreen.controls-hidden .player-canvas {
+  cursor: none;
 }
 
 .video-container {
@@ -280,7 +293,7 @@ video#main-video.dragging {
 /* Video Transition Floating Card */
 .video-switch-card {
   position: absolute;
-  top: 60px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%) translateY(-10px);
   background-color: var(--bg-surface);
@@ -295,6 +308,10 @@ video#main-video.dragging {
   opacity: 0;
   z-index: 50;
   transition: opacity 0.2s ease, transform 0.2s var(--spring-bounce);
+}
+
+body.is-fullscreen .video-switch-card {
+  top: 60px;
 }
 
 .video-switch-card.visible {
@@ -403,23 +420,31 @@ video#main-video.dragging {
 
 /* ==================== NORMAL PLAYBACK CONTROLS (Compact & Low Profile) ==================== */
 .bottom-controls-surface {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
   background-color: var(--bg-surface);
   border-top: 1px solid var(--divider);
   padding: 6px 20px 8px 20px; /* Reduced vertical padding */
   display: flex;
   flex-direction: column;
   gap: 4px; /* Tight compact gap */
-  z-index: 50;
+  z-index: 55;
   opacity: 1;
   transition: opacity 0.3s var(--smooth-ease);
 }
 
-.controls-hidden .bottom-controls-surface {
+body.is-fullscreen .bottom-controls-surface {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-fullscreen.controls-hidden .bottom-controls-surface {
   opacity: 0;
+  transform: translateY(100%);
   pointer-events: none;
 }
 
@@ -905,10 +930,9 @@ video#main-video.dragging {
 
 /* ==================== TRIM MODE SURFACE ==================== */
 .trim-controls-surface {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
   background-color: var(--bg-surface);
   border-top: 1px solid var(--divider);
   padding: 10px 24px 12px 24px;
@@ -917,6 +941,13 @@ video#main-video.dragging {
   align-items: center;
   gap: 8px;
   z-index: 55;
+}
+
+body.is-fullscreen .trim-controls-surface {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
 .floating-pill-badge {
@@ -1048,7 +1079,7 @@ video#main-video.dragging {
 /* Toast */
 .toast-capsule {
   position: fixed;
-  bottom: 24px;
+  bottom: 102px;
   left: 50%;
   transform: translateX(-50%) translateY(100px);
   background-color: var(--bg-surface);
@@ -1060,12 +1091,17 @@ video#main-video.dragging {
   color: var(--text-primary);
   z-index: 300;
   opacity: 0;
+  pointer-events: none;
   transition: transform 0.25s var(--spring-bounce), opacity 0.2s ease;
 }
 
 .toast-capsule.show {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
+}
+
+body.is-fullscreen.controls-hidden .toast-capsule {
+  bottom: 24px;
 }
 
 /* ==================== INFO SIDE SLIDE DRAWER (Image 1) ==================== */
@@ -1215,10 +1251,14 @@ video#main-video.dragging {
   justify-content: center;
   background-color: var(--bg-app);
   z-index: 25;
-  padding: 48px 32px 108px 32px;
+  padding: 18px 32px;
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.3s var(--smooth-ease);
+}
+
+body.is-fullscreen .audio-vinyl-stage {
+  padding: 56px 32px 108px 32px;
 }
 
 .audio-vinyl-stage.active {

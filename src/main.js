@@ -669,7 +669,7 @@ function compareSemver(v1, v2) {
 ipcMain.handle('app:check-updates', async () => {
   try {
     const packageJson = require('../package.json');
-    const currentVersion = packageJson.version || '1.0.0';
+    const currentVersion = packageJson.version || '1.1.0';
 
     const res = await fetch('https://api.github.com/repos/hmmanxiety/Vela/releases/latest', {
       headers: {
