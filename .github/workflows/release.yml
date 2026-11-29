@@ -10,18 +10,36 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Create GitHub Release
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Vela Setup.exe
+        run: npm run build
+
+      - name: Publish or Update GitHub Release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
-          gh release create "$TAG" \
-            --title "Version $VERSION" \
-            --generate-notes \
-            --latest
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dist/Vela Setup.exe" --clobber
+            gh release edit "$TAG" --title "Version $VERSION" --latest
+          else
+            gh release create "$TAG" "dist/Vela Setup.exe" \
+              --title "Version $VERSION" \
+              --generate-notes \
+              --latest
+          fi

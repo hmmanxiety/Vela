@@ -3,6 +3,7 @@ node_modules/
 
 # Production builds & large binary executables (>100MB exceeds GitHub limit)
 release/
+dist/
 bin/
 
 # Sample test media (if large)

@@ -1,10 +1,63 @@
 {
   "name": "vela",
   "version": "1.1.0",
-  "description": "Vela",
+  "description": "Vela Media Player & Audiophile Vinyl Stage",
   "main": "src/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "com.hmmanxiety.vela",
+    "productName": "Vela",
+    "copyright": "Copyright © 2026 hmmanxiety",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon_white.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vela",
+      "installerIcon": "assets/icon_white.ico",
+      "uninstallerIcon": "assets/icon_white.ico",
+      "artifactName": "Vela Setup.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": ["mp4", "mkv", "webm", "avi", "mov", "wmv", "m4v", "ts"],
+        "name": "Vela Video",
+        "description": "Vela Video Media",
+        "role": "Viewer",
+        "icon": "assets/icon_white.ico"
+      },
+      {
+        "ext": ["mp3", "wav", "flac", "aac", "m4a", "ogg", "opus"],
+        "name": "Vela Audio",
+        "description": "Vela Audio Media",
+        "role": "Viewer",
+        "icon": "assets/icon_white.ico"
+      }
+    ]
   },
   "keywords": [
     "media-player",
@@ -13,10 +66,11 @@
     "fluent-ui",
     "ffmpeg"
   ],
-  "author": "Vela",
+  "author": "hmmanxiety",
   "license": "UNLICENSED",
   "devDependencies": {
     "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
     "rcedit": "^5.0.2"
   }
 }
