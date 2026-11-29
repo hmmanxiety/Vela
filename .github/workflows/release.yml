@@ -27,19 +27,19 @@ jobs:
       - name: Build Vela Setup.exe
         run: npm run build
 
-      - name: Publish or Update GitHub Release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Extract Version String
+        id: ver
+        shell: pwsh
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/Vela Setup.exe" --clobber
-            gh release edit "$TAG" --title "Version $VERSION" --latest
-          else
-            gh release create "$TAG" "dist/Vela Setup.exe" \
-              --title "Version $VERSION" \
-              --generate-notes \
-              --latest
-          fi
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag -replace '^v', ''
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Publish GitHub Release with Vela Setup.exe
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Version ${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            dist/Vela Setup.exe
