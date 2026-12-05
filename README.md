@@ -53,7 +53,7 @@
 
 ### Installation
 ```bash
-git clone https://github.com/YOUR_USERNAME/Vela.git
+git clone https://github.com/hmmanxiety/Vela.git
 cd Vela
 npm install
 ```
@@ -80,5 +80,4 @@ npm run build
 ---
 
 ## 📄 License
-Copyright © 2026 hmmanxiety. All Rights Reserved.  
-This project is proprietary. Unauthorized copying, distribution, or commercial use is strictly prohibited.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
